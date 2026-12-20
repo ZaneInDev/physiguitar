@@ -26,10 +26,22 @@ jobs:
               run: |
                 sudo apt-get update
                 sudo apt-get install -y cmake ninja-build clang llvm pkg-config libclang-dev
+            - name: Configure Android NDK environment
+              run: |
+                SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+                NDK_DIR=$(ls -d "$SDK_ROOT/ndk/"* 2>/dev/null | sort -V | tail -n1 || true)
+                if [ -n "$NDK_DIR" ]; then
+                  echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+                  echo "NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+                  echo "Using NDK: $NDK_DIR"
+                fi
             - name: Install Rust toolchains for Android
               uses: dtolnay/rust-toolchain@stable
               with:
                 targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+            - name: Install cargo-ndk
+              uses: taiki-e/install-action@cargo-ndk
 
             - name: Cache Cargo registry and build artifacts
               uses: actions/cache@v4
